@@ -1,0 +1,442 @@
+/* 
+   SSC CGL 2027 Exam Prep Productivity Tracker - Premium Design System
+   Vanilla CSS Styling Customizations, Glassmorphism, & Theme Variables
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* Font Family definitions */
+  --font-display: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Theme Transition settings */
+  --transition-speed: 0.35s;
+
+  /* HSL Tailored Palettes - Default Dark Theme */
+  --bg-primary: #090d16;
+  --bg-gradient: radial-gradient(circle at 50% 0%, #151e33 0%, #090d16 100%);
+  --bg-card: rgba(18, 25, 41, 0.65);
+  --border-card: rgba(255, 255, 255, 0.08);
+  --border-glow: rgba(99, 102, 241, 0.15);
+  
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  
+  --primary: #6366f1;
+  --primary-hover: #4f46e5;
+  --primary-glow: rgba(99, 102, 241, 0.35);
+  
+  --success: #10b981;
+  --success-glow: rgba(16, 185, 129, 0.2);
+  --warning: #f59e0b;
+  --danger: #ef4444;
+
+  --shadow-premium: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+  --backdrop-blur: blur(14px);
+
+  /* Subject Colors */
+  --color-math: #ec4899;
+  --color-math-bg: rgba(236, 72, 153, 0.15);
+  --color-reasoning: #3b82f6;
+  --color-reasoning-bg: rgba(59, 130, 246, 0.15);
+  --color-english: #10b981;
+  --color-english-bg: rgba(16, 185, 129, 0.15);
+  --color-gk: #8b5cf6;
+  --color-gk-bg: rgba(139, 92, 246, 0.15);
+  --color-ga: #f59e0b;
+  --color-ga-bg: rgba(245, 158, 11, 0.15);
+}
+
+/* Light Theme Variables overriding Root */
+[data-theme="light"] {
+  --bg-primary: #fff0f3;
+  --bg-gradient: radial-gradient(circle at 50% 0%, #ffe5ec 0%, #fff0f3 100%);
+  --bg-card: rgba(255, 255, 255, 0.82);
+  --border-card: rgba(236, 72, 153, 0.12);
+  --border-glow: rgba(236, 72, 153, 0.25);
+  
+  --text-main: #470a1e;
+  --text-muted: #8a5868;
+  
+  --primary: #db2777;
+  --primary-hover: #be185d;
+  --primary-glow: rgba(219, 39, 119, 0.18);
+  
+  --shadow-premium: 0 8px 32px 0 rgba(219, 39, 119, 0.05);
+  --backdrop-blur: blur(16px);
+}
+
+/* Base resets & styles */
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-main);
+  transition: background var(--transition-speed), color var(--transition-speed);
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+}
+
+/* Scrollbar customizations */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-card);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-glow);
+}
+
+/* Glassmorphism utility classes */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: var(--backdrop-blur);
+  -webkit-backdrop-filter: var(--backdrop-blur);
+  border: 1px solid var(--border-card);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-premium);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), 
+              border-color 0.25s ease, 
+              box-shadow 0.25s ease;
+}
+
+.glass-panel:hover {
+  border-color: var(--border-glow);
+}
+
+/* Glowing Accent Border */
+.glow-card {
+  position: relative;
+  overflow: hidden;
+}
+.glow-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), #ec4899);
+  opacity: 0.85;
+}
+
+/* Animated Progress Rings */
+.progress-ring {
+  transform: rotate(-90deg);
+}
+
+.progress-ring-circle {
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: center;
+}
+
+/* Micro-interactions & animations */
+.hover-scale {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hover-scale:hover {
+  transform: scale(1.03);
+}
+
+.btn-premium {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px var(--primary-glow);
+  transition: all 0.25s ease;
+}
+.btn-premium:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px var(--primary-glow);
+}
+.btn-premium:active {
+  transform: translateY(1px);
+}
+
+/* Spaced Repetition custom badges */
+.subject-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pill-Math { background: var(--color-math-bg); color: var(--color-math); border: 1px solid rgba(236, 72, 153, 0.2); }
+.pill-Reasoning { background: var(--color-reasoning-bg); color: var(--color-reasoning); border: 1px solid rgba(59, 130, 246, 0.2); }
+.pill-English { background: var(--color-english-bg); color: var(--color-english); border: 1px solid rgba(16, 185, 129, 0.2); }
+.pill-GK { background: var(--color-gk-bg); color: var(--color-gk); border: 1px solid rgba(139, 92, 246, 0.2); }
+.pill-GA { background: var(--color-ga-bg); color: var(--color-ga); border: 1px solid rgba(245, 158, 11, 0.2); }
+
+/* Heatmap Grid custom rules */
+.heatmap-cell {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+  cursor: pointer;
+}
+.heatmap-cell:hover {
+  transform: scale(1.3);
+  z-index: 10;
+}
+
+/* Level Up overlay confetti and popups */
+@keyframes levelUpPulse {
+  0% { transform: scale(0.9); opacity: 0.5; }
+  50% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-level-up {
+  animation: levelUpPulse 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Pomodoro custom pulse anim */
+@keyframes timerPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.3); }
+  50% { box-shadow: 0 0 15px 5px rgba(99, 102, 241, 0.5); }
+}
+
+.active-timer {
+  animation: timerPulse 2s infinite;
+  border-color: var(--primary) !important;
+}
+
+/* Skeleton loader animations */
+@keyframes skeletonPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+.skeleton {
+  background: var(--border-card);
+  animation: skeletonPulse 1.5s infinite ease-in-out;
+  border-radius: 0.5rem;
+}
+
+/* Keyboard Shortcuts layout */
+.kbd {
+  font-family: monospace;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-card);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.2);
+}
+
+/* Toast message structure */
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--bg-card);
+  backdrop-filter: var(--backdrop-blur);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-premium);
+  color: var(--text-main);
+  animation: toastSlideIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  min-width: 250px;
+}
+
+@keyframes toastSlideIn {
+  from { transform: translateY(50px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.toast.success { border-left: 4px solid var(--success); }
+.toast.info { border-left: 4px solid var(--primary); }
+.toast.warning { border-left: 4px solid var(--warning); }
+.toast.error { border-left: 4px solid var(--danger); }
+
+/* Focus Mode transition */
+.focus-fade {
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+body.focus-mode-active .focus-hidden {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.focus-mode-active .focus-container {
+  grid-column: 1 / -1 !important;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Navigation tabs active state */
+.tab-btn {
+  position: relative;
+  transition: color 0.3s;
+}
+
+.tab-btn.active {
+  color: var(--primary);
+}
+
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--primary);
+  border-radius: 9999px;
+}
+
+/* Custom illustration wrapper styles */
+.illustration-svg {
+  width: 120px;
+  height: 120px;
+  opacity: 0.35;
+  transition: opacity 0.3s ease;
+}
+.illustration-svg:hover {
+  opacity: 0.65;
+}
+
+/* Print Optimization Stylesheet for Premium Weekly Reports */
+@media print {
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+    margin: 1cm !important;
+  }
+
+  .glass-panel {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    border-radius: 0.5rem !important;
+    page-break-inside: avoid;
+  }
+
+  /* Hide interactive, styling, or dynamic buttons/forms during print */
+  button, 
+  form, 
+  footer, 
+  header select,
+  header button,
+  .kbd,
+  #voice-input-btn,
+  #theme-toggle,
+  .toast-container,
+  #help-modal,
+  .focus-hidden button {
+    display: none !important;
+  }
+
+  /* Make header look like a clean document layout */
+  header {
+    border: none !important;
+    border-bottom: 2px solid #334155 !important;
+    background: transparent !important;
+    padding-bottom: 1rem !important;
+    margin-bottom: 2rem !important;
+  }
+
+  header h1 {
+    color: #0f172a !important;
+    background: none !important;
+    -webkit-text-fill-color: initial !important;
+  }
+
+  /* Layout grids adjustment for perfect print pagination */
+  main {
+    display: block !important;
+  }
+
+  #tasks-container, 
+  #pomodoro-container, 
+  section {
+    width: 100% !important;
+    margin-bottom: 2rem !important;
+    page-break-inside: avoid;
+  }
+
+  .subject-pill {
+    border: 1px solid #94a3b8 !important;
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+}
+
+/* Balance Text & Form UI Elements Dynamically Across Light and Dark Themes */
+[data-theme="light"] .text-slate-100,
+[data-theme="light"] .text-slate-200,
+[data-theme="light"] .text-slate-300 {
+  color: var(--text-main) !important;
+}
+
+[data-theme="light"] .text-slate-400,
+[data-theme="light"] .text-slate-500 {
+  color: var(--text-muted) !important;
+}
+
+[data-theme="light"] select,
+[data-theme="light"] input,
+[data-theme="light"] textarea {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  color: var(--text-main) !important;
+  border-color: rgba(236, 72, 153, 0.22) !important;
+}
+
+[data-theme="light"] select option {
+  background-color: #fff0f3 !important;
+  color: var(--text-main) !important;
+}
+
+[data-theme="light"] .bg-slate-900\/40,
+[data-theme="light"] .bg-slate-900\/20,
+[data-theme="light"] .bg-slate-900\/30 {
+  background-color: rgba(255, 255, 255, 0.55) !important;
+}
+
+[data-theme="dark"] .text-slate-800,
+[data-theme="dark"] .text-slate-900,
+[data-theme="dark"] .text-slate-950,
+[data-theme="dark"] .text-slate-700 {
+  color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .text-slate-500 {
+  color: var(--text-muted) !important;
+}
+
+

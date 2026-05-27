@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSC CGL 2027 Prep Productivity Tracker</title>
+  
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#6366f1">
+  <link rel="apple-touch-icon" href="icon.svg">
+  
+  <!-- CDNs for CSS & Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="app.css">
+  
+  <!-- Tailwind customizations -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2f6',
+              500: '#6366f1',
+              600: '#4f46e5',
+              900: '#1e1b4b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="p-3 md:p-6 antialiased">
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Outer Shell with Focus Mode Controls -->
+  <div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Premium Dashboard Header (Hidden in focus mode if active) -->
+    <header class="glass-panel p-4 flex flex-col md:flex-row items-center justify-between gap-4 glow-card focus-hidden">
+      <!-- Brand & Clock -->
+      <div class="flex items-center gap-4 w-full md:w-auto">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-500 to-pink-500 flex items-center justify-center shadow-lg">
+          <i class="fa-solid fa-graduation-cap text-white text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-lg md:text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-400 to-pink-400 bg-clip-text text-transparent">
+            dreams come after
+          </h1>
+          <div class="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
+            <span id="live-clock" class="font-semibold text-slate-300">00:00:00 AM</span>
+            <span>•</span>
+            <span id="exam-countdown" class="flex items-center gap-1">Countdown to CGL 2027...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Streak Flame -->
+      <div class="flex items-center gap-3 bg-slate-900/40 px-4 py-2 rounded-xl border border-slate-700/30">
+        <div class="flex items-center gap-1.5">
+          <i class="fa-solid fa-fire-flame-curved text-amber-500 text-xl animate-bounce"></i>
+          <div>
+            <span class="block text-[10px] text-slate-500 uppercase font-semibold">Active Streak</span>
+            <span class="text-sm font-bold text-slate-100"><span id="profile-streak">0</span> Days</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gamification Panel -->
+      <div class="flex items-center gap-3 w-full md:w-auto bg-slate-900/20 p-2.5 rounded-xl border border-slate-800/40 flex-1 md:flex-none max-w-sm">
+        <div class="w-10 h-10 rounded-full bg-indigo-500/10 border border-indigo-500 flex items-center justify-center text-indigo-400 font-bold text-sm">
+          Lvl <span id="profile-level" class="ml-0.5">1</span>
+        </div>
+        <div class="flex-1">
+          <div class="flex justify-between items-center mb-1">
+            <span id="profile-rank" class="text-xs font-semibold text-indigo-300">Probationary</span>
+            <span id="xp-progress-text" class="text-[10px] text-slate-500">0 / 100 XP</span>
+          </div>
+          <div class="w-full bg-slate-800/60 rounded-full h-1.5 overflow-hidden">
+            <div id="xp-progress-bar" class="bg-gradient-to-r from-indigo-500 to-pink-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings & Controls -->
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" class="p-2.5 rounded-lg bg-slate-850 hover:bg-slate-800 border border-slate-700/40 text-slate-300 hover:text-white transition" title="Toggle Theme">
+          <i class="fa-solid fa-moon text-indigo-400"></i>
+        </button>
+        <button onclick="document.getElementById('help-modal').classList.remove('hidden')" class="p-2.5 rounded-lg bg-slate-850 hover:bg-slate-800 border border-slate-700/40 text-slate-300 hover:text-white transition" title="Shortcuts Help">
+          <i class="fa-solid fa-keyboard"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Top Dashboard Controls Banner (Hidden in focus mode if active) -->
+    <section class="grid grid-cols-1 md:grid-cols-12 gap-6 focus-hidden">
+      <!-- SVGs Progress Rings Card -->
+      <div class="glass-panel p-4 col-span-12 md:col-span-7 flex flex-col sm:flex-row items-center justify-around gap-4">
+        <!-- Daily Progress Circle -->
+        <div class="text-center">
+          <div class="relative w-24 h-24 mx-auto mb-2">
+            <svg class="progress-ring w-full h-full">
+              <circle class="text-slate-800/50" stroke-width="6" stroke="currentColor" fill="transparent" r="40" cx="48" cy="48"/>
+              <circle id="daily-ring" class="text-pink-500 progress-ring-circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="40" cx="48" cy="48"/>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center flex-col">
+              <span id="daily-ring-text" class="text-xs font-bold text-slate-200">0/90m</span>
+            </div>
+          </div>
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Daily Study</span>
+        </div>
+
+        <!-- Weekly Progress Circle -->
+        <div class="text-center">
+          <div class="relative w-24 h-24 mx-auto mb-2">
+            <svg class="progress-ring w-full h-full">
+              <circle class="text-slate-800/50" stroke-width="6" stroke="currentColor" fill="transparent" r="40" cx="48" cy="48"/>
+              <circle id="weekly-ring" class="text-indigo-400 progress-ring-circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="40" cx="48" cy="48"/>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center flex-col">
+              <span id="weekly-ring-text" class="text-xs font-bold text-slate-200">0%</span>
+            </div>
+          </div>
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Weekly Goals</span>
+        </div>
+
+        <!-- Monthly Milestones Circle -->
+        <div class="text-center">
+          <div class="relative w-24 h-24 mx-auto mb-2">
+            <svg class="progress-ring w-full h-full">
+              <circle class="text-slate-800/50" stroke-width="6" stroke="currentColor" fill="transparent" r="40" cx="48" cy="48"/>
+              <circle id="monthly-ring" class="text-emerald-400 progress-ring-circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="40" cx="48" cy="48"/>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center flex-col">
+              <span id="monthly-ring-text" class="text-xs font-bold text-slate-200">0/0</span>
+            </div>
+          </div>
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Milestones</span>
+        </div>
+      </div>
+
+      <!-- Quick Mood & Dynamic Weather Card -->
+      <div class="glass-panel p-5 col-span-12 md:col-span-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Study Ambient</h3>
+            <span class="text-[10px] text-slate-500 font-semibold uppercase">Realtime Feed</span>
+          </div>
+          <div id="weather-status" class="text-slate-200 text-sm font-medium">
+            <!-- Loaded via Open-Meteo API or Offline status -->
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-800/30 flex items-center gap-2">
+          <label class="text-xs text-slate-400" for="city-input">Study Hub City:</label>
+          <select id="city-input" onchange="state.settings.city = this.value; saveState(); initWeather();" class="bg-slate-900 border border-slate-700/60 text-xs rounded px-2 py-0.5 text-slate-200 focus:outline-none">
+            <option value="Palamu, Jharkhand">Palamu, Jharkhand</option>
+            <option value="Bokaro, Jharkhand">Bokaro, Jharkhand</option>
+            <option value="Chefs and Air location">Chefs and Air location</option>
+            <option value="New Delhi">New Delhi</option>
+            <option value="Patna">Patna</option>
+            <option value="Prayagraj">Prayagraj</option>
+            <option value="Jaipur">Jaipur</option>
+            <option value="Mukherjee Nagar">Mukherjee Nagar</option>
+            <option value="Bengaluru">Bengaluru</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Motivational Quotes Banner (Hidden in focus mode if active) -->
+    <section class="glass-panel p-4 bg-gradient-to-r from-indigo-900/10 to-slate-900/30 border border-indigo-500/10 flex flex-col sm:flex-row items-center justify-between gap-4 focus-hidden">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-indigo-500/10 flex items-center justify-center text-indigo-400 shrink-0">
+          <i class="fa-solid fa-quote-left text-xs"></i>
+        </div>
+        <div>
+          <p id="daily-quote-text" class="text-xs md:text-sm text-slate-300 font-medium italic">"Consistent study slot routines outshine storm clouds every time."</p>
+          <span id="daily-quote-author" class="text-[10px] text-slate-500 block mt-0.5">— Math Mentor</span>
+        </div>
+      </div>
+      <button id="focus-toggle-btn" onclick="toggleFocusMode()" class="btn-premium px-4 py-2 rounded-lg text-xs font-semibold shrink-0">
+        <i class="fa-solid fa-expand mr-2"></i> Deep Focus Mode
+      </button>
+    </section>
+
+    <!-- Central Workspace Grid (Contains Active Items in Focus Mode) -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- COLUMN 1: Daily Tasks (ColSpan-12 on Mobile, 7 on Laptop, gets stretched in focus mode) -->
+      <section id="tasks-container" class="lg:col-span-7 space-y-6 focus-container">
+        <div class="glass-panel p-5 relative">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-indigo-400"></i> Daily Study Tasks
+            </h2>
+            <div class="flex items-center gap-2">
+              <select id="task-recurring" class="bg-slate-900 border border-slate-700/60 text-xs rounded px-2 py-1 text-slate-400 focus:outline-none focus:border-indigo-500">
+                <option value="none">One-off</option>
+                <option value="daily">Daily Habit</option>
+                <option value="weekly">Weekly Target</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Add Task Command Bar -->
+          <form onsubmit="event.preventDefault(); addTask(document.getElementById('task-input').value)" class="flex gap-2 mb-5">
+            <input id="task-input" type="text" placeholder="Type a task and duration, e.g. Revise Trigonometry #Math 45m (Ctrl+N)" required
+                   class="flex-1 bg-slate-900 border border-slate-700/60 rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+            <button type="submit" class="btn-premium px-4 rounded-lg text-xs font-semibold shrink-0">
+              <i class="fa-solid fa-plus mr-1"></i> Add Set
+            </button>
+          </form>
+
+          <!-- Daily Tasks Scrollable Container -->
+          <div id="task-list" class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+            <!-- Populated via Javascript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 2: Pomodoro Focus Center (ColSpan-5 on Laptop, hidden in focus mode unless timer is running) -->
+      <section id="pomodoro-container" class="lg:col-span-5 space-y-6">
+        <!-- Visual Timer card -->
+        <div class="glass-panel p-6 text-center relative overflow-hidden border border-slate-800/40">
+          <div class="absolute top-3 right-3 text-[10px] text-slate-500 font-semibold uppercase">Pomodoro Box</div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Focus session</h3>
+          
+          <!-- Visual Dial SVG -->
+          <div class="relative w-44 h-44 mx-auto mb-6">
+            <svg class="w-full h-full -rotate-90">
+              <circle class="text-slate-850/60" stroke-width="8" stroke="currentColor" fill="transparent" r="76" cx="88" cy="88" />
+              <circle id="timer-circle" class="text-indigo-500" stroke-width="8" stroke-linecap="round" stroke-dasharray="478" stroke-dashoffset="0" stroke="currentColor" fill="transparent" r="76" cx="88" cy="88" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="timer-time" class="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-100 font-mono">25:00</span>
+              <span id="timer-label" class="text-[10px] text-slate-400 font-medium max-w-[130px] truncate mt-1">Ready to focus!</span>
+            </div>
+          </div>
+
+          <div class="flex justify-center items-center gap-3">
+            <button id="pomodoro-reset" class="p-2.5 rounded-full bg-slate-850 hover:bg-slate-800 text-slate-400 hover:text-rose-500 transition" title="Reset Session">
+              <i class="fa-solid fa-rotate-right text-sm"></i>
+            </button>
+            <button id="pomodoro-start" class="btn-premium w-12 h-12 rounded-full flex items-center justify-center text-lg" title="Start Focus">
+              <i class="fa-solid fa-play"></i>
+            </button>
+            <button id="pomodoro-pause" class="p-2.5 rounded-full bg-slate-850 hover:bg-slate-800 text-slate-400 hover:text-amber-500 transition" title="Pause Focus">
+              <i class="fa-solid fa-pause text-sm"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Weekly Targets & Milestones (ColSpan-12 on Mobile/Tablet, Hidden in Focus Mode) -->
+      <section class="lg:col-span-12 grid grid-cols-1 md:grid-cols-2 gap-6 focus-hidden">
+        <!-- Milestones timeline -->
+        <div class="glass-panel p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-flag text-emerald-400"></i> Monthly Milestones
+            </h3>
+            <span class="text-[9px] text-slate-500 uppercase font-semibold">Active Targets</span>
+          </div>
+
+          <!-- Add Milestone Mini Form -->
+          <form onsubmit="event.preventDefault(); addMilestone(document.getElementById('ms-text').value, document.getElementById('ms-date').value, document.getElementById('ms-cat').value)" class="grid grid-cols-12 gap-2 mb-4">
+            <input id="ms-text" type="text" placeholder="Finish Geometry core..." required class="col-span-6 bg-slate-900 border border-slate-700/60 rounded px-2 py-1.5 text-xs text-slate-200">
+            <input id="ms-date" type="date" required class="col-span-3 bg-slate-900 border border-slate-700/60 rounded px-2 py-1.5 text-xs text-slate-200">
+            <select id="ms-cat" class="col-span-2 bg-slate-900 border border-slate-700/60 rounded px-1 text-xs text-slate-400">
+              <option value="Math">Math</option>
+              <option value="English">English</option>
+              <option value="Reasoning">Reasoning</option>
+              <option value="GK">GK</option>
+            </select>
+            <button type="submit" class="col-span-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-xs flex items-center justify-center"><i class="fa-solid fa-plus"></i></button>
+          </form>
+
+          <div id="milestones-list" class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800/40 flex items-center justify-between">
+            <span class="text-[10px] text-slate-500 font-semibold">Import Templates:</span>
+            <div class="flex gap-1.5">
+              <button onclick="applyGoalTemplate('60day')" class="px-2 py-1 rounded bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 text-[9px] font-semibold transition">60-Day Math Blitz</button>
+              <button onclick="applyGoalTemplate('english')" class="px-2 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-[9px] font-semibold transition">English Grammar Month</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly targets -->
+        <div class="glass-panel p-5">
+          <h3 class="text-sm font-bold text-slate-200 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-chart-line text-indigo-400"></i> Subject Weekly Hour Goals
+          </h3>
+          <div class="space-y-4">
+            <!-- Math -->
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1">
+                <span class="font-medium text-slate-300">Quantitative Aptitude (Math)</span>
+                <span class="text-slate-500 font-semibold">8h completed / 12h target</span>
+              </div>
+              <div class="w-full bg-slate-900/60 rounded-full h-2 border border-slate-800">
+                <div class="bg-pink-500 h-full rounded-full" style="width: 66%"></div>
+              </div>
+            </div>
+            <!-- Reasoning -->
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1">
+                <span class="font-medium text-slate-300">General Intelligence (Reasoning)</span>
+                <span class="text-slate-500 font-semibold">6h completed / 8h target</span>
+              </div>
+              <div class="w-full bg-slate-900/60 rounded-full h-2 border border-slate-800">
+                <div class="bg-blue-500 h-full rounded-full" style="width: 75%"></div>
+              </div>
+            </div>
+            <!-- English -->
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1">
+                <span class="font-medium text-slate-300">English Language & Comprehension</span>
+                <span class="text-slate-500 font-semibold">7.5h completed / 10h target</span>
+              </div>
+              <div class="w-full bg-slate-900/60 rounded-full h-2 border border-slate-800">
+                <div class="bg-emerald-500 h-full rounded-full" style="width: 75%"></div>
+              </div>
+            </div>
+            <!-- General Knowledge -->
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1">
+                <span class="font-medium text-slate-300">General Knowledge / Science</span>
+                <span class="text-slate-500 font-semibold">3h completed / 6h target</span>
+              </div>
+              <div class="w-full bg-slate-900/60 rounded-full h-2 border border-slate-800">
+                <div class="bg-purple-500 h-full rounded-full" style="width: 50%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Layout Section: Left Analytics, Right Prep Vault (Hidden in Focus Mode) -->
+      <section class="lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-6 focus-hidden">
+        
+        <!-- Left Side: Analytics & Heatmap -->
+        <div class="lg:col-span-7 space-y-6">
+          
+          <!-- Heatmap Card -->
+          <div class="glass-panel p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-200">Study Heatmap</h3>
+                <span class="text-[10px] text-slate-500 block">365-day grid tracking consistent days</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[8px] uppercase font-bold text-slate-400">
+                <span>Missed</span>
+                <div class="w-2.5 h-2.5 bg-slate-800/30 rounded"></div>
+                <div class="w-2.5 h-2.5 bg-emerald-800/60 rounded"></div>
+                <div class="w-2.5 h-2.5 bg-emerald-500/80 rounded"></div>
+                <div class="w-2.5 h-2.5 bg-emerald-400 rounded"></div>
+                <span>Grinded</span>
+              </div>
+            </div>
+            
+            <!-- Calendar Heatmap Grid -->
+            <div id="heatmap-grid" class="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-2 min-h-[90px]">
+              <!-- Generated automatically in app.js -->
+            </div>
+          </div>
+
+          <!-- Charts Display Card -->
+          <div class="glass-panel p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">Time Per Subject</h4>
+              <div class="relative h-44">
+                <canvas id="chart-subject-distribution"></canvas>
+              </div>
+            </div>
+            <div>
+              <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">Mock Percentile Trend</h4>
+              <div class="relative h-44">
+                <canvas id="chart-mock-scores"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Predictive & Weakest Subject Alerts -->
+          <div class="glass-panel p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="predictive-insights" class="bg-indigo-500/5 p-4 rounded-xl border border-indigo-500/10 flex flex-col justify-center">
+              <!-- AI Syllabus finish prediction -->
+            </div>
+            <div id="weak-subject-alert" class="flex flex-col justify-center">
+              <!-- Dynamically flags the subject with the worst progress ratio -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Prep Arsenal Tabs Card -->
+        <div class="lg:col-span-5 glass-panel p-5 flex flex-col min-h-[500px]">
+          <!-- Interactive Nav Tabs header -->
+          <div class="flex border-b border-slate-800/40 pb-2 mb-4 gap-4 overflow-x-auto">
+            <button class="tab-btn active text-xs font-bold text-slate-400 uppercase tracking-wider pb-1" data-tab="tab-mocks">Mock Test Log</button>
+            <button class="tab-btn text-xs font-bold text-slate-400 uppercase tracking-wider pb-1" data-tab="tab-revision">Spaced Rep</button>
+            <button class="tab-btn text-xs font-bold text-slate-400 uppercase tracking-wider pb-1" data-tab="tab-vault">Notes Vault</button>
+            <button class="tab-btn text-xs font-bold text-slate-400 uppercase tracking-wider pb-1" data-tab="tab-pyq">PYQ Checklist</button>
+          </div>
+
+          <!-- Tab Content 1: Mock Test Logs -->
+          <div id="tab-mocks" class="tab-content flex-1 space-y-4">
+            <!-- Add Mock Form -->
+            <form onsubmit="event.preventDefault(); logMock(document.getElementById('m-name').value, document.getElementById('m-score').value, document.getElementById('m-acc').value, document.getElementById('m-per').value, document.getElementById('m-weak').value)" class="space-y-3 bg-slate-900/30 p-3 rounded-lg border border-slate-800/40">
+              <div class="grid grid-cols-12 gap-2">
+                <input id="m-name" type="text" placeholder="Mock Name (e.g. Oliveboard Tier-1 #8)" required class="col-span-12 bg-slate-900 border border-slate-700/60 rounded px-2.5 py-1 text-xs text-slate-200">
+                <input id="m-score" type="number" step="0.5" placeholder="Score (0-200)" required class="col-span-4 bg-slate-900 border border-slate-700/60 rounded px-2.5 py-1 text-xs text-slate-200">
+                <input id="m-acc" type="number" placeholder="Accuracy %" class="col-span-4 bg-slate-900 border border-slate-700/60 rounded px-2.5 py-1 text-xs text-slate-200">
+                <input id="m-per" type="number" step="0.1" placeholder="Percentile" required class="col-span-4 bg-slate-900 border border-slate-700/60 rounded px-2.5 py-1 text-xs text-slate-200">
+                <input id="m-weak" type="text" placeholder="Weak Topics (comma separated)" class="col-span-12 bg-slate-900 border border-slate-700/60 rounded px-2.5 py-1 text-xs text-slate-200">
+              </div>
+              <button type="submit" class="btn-premium w-full py-1.5 rounded text-xs font-semibold">Log Score</button>
+            </form>
+            <div id="mock-tracker-list" class="space-y-3 max-h-[220px] overflow-y-auto pr-1">
+              <!-- Javascript mocks -->
+            </div>
+          </div>
+
+          <!-- Tab Content 2: Spaced Repetition Due cards -->
+          <div id="tab-revision" class="tab-content hidden flex-1">
+            <div id="revision-tracker-list" class="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+              <!-- Javascript revision -->
+            </div>
+          </div>
+
+          <!-- Tab Content 3: Quick Formulas Vault -->
+          <div id="tab-vault" class="tab-content hidden flex-1 space-y-4">
+            <!-- Add Note Form -->
+            <form onsubmit="event.preventDefault(); addNote(document.getElementById('note-title').value, document.getElementById('note-content').value, document.getElementById('note-subject').value)" class="space-y-3 bg-slate-900/30 p-3 rounded-lg border border-slate-800/40">
+              <div class="flex gap-2">
+                <input id="note-title" type="text" placeholder="Note Title (e.g. Centroid Coordinate)" required class="flex-1 bg-slate-900 border border-slate-700/60 rounded px-2 py-1 text-xs text-slate-200">
+                <select id="note-subject" class="bg-slate-900 border border-slate-700/60 rounded px-1.5 text-xs text-slate-400">
+                  <option value="Math">Math</option>
+                  <option value="English">English</option>
+                  <option value="Reasoning">Reasoning</option>
+                  <option value="GK">GK</option>
+                  <option value="GA">GA</option>
+                </select>
+              </div>
+              <textarea id="note-content" placeholder="Enter key formula, proof or vocabulary context..." required rows="2" class="w-full bg-slate-900 border border-slate-700/60 rounded px-2 py-1 text-xs text-slate-200 focus:outline-none"></textarea>
+              <button type="submit" class="btn-premium w-full py-1.5 rounded text-xs font-semibold">Save to Vault</button>
+            </form>
+            <input id="vault-search" type="text" placeholder="🔍 Search formula cards or topics..." oninput="renderNotes()" class="w-full bg-slate-900 border border-slate-700/60 rounded px-3 py-1.5 text-xs text-slate-350 focus:outline-none">
+            <div id="formula-vault-list" class="space-y-3 max-h-[190px] overflow-y-auto pr-1">
+              <!-- Javascript vault notes -->
+            </div>
+          </div>
+
+          <!-- Tab Content 4: Previous Year Papers solved -->
+          <div id="tab-pyq" class="tab-content hidden flex-1">
+            <div id="pyq-tracker-list" class="space-y-2 max-h-[360px] overflow-y-auto pr-1">
+              <!-- Javascript PYQ check items -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Bottom Page Backups & Sync footer -->
+      <footer class="lg:col-span-12 glass-panel p-4 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-slate-800/30 text-xs text-slate-400 focus-hidden">
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center gap-1">
+            <i class="fa-solid fa-cloud-arrow-up text-indigo-400"></i>
+            <span>Data resides locally in localStorage. Synchronized auto-save active.</span>
+          </div>
+          <div class="text-[10px] text-slate-450 font-semibold tracking-wider uppercase bg-slate-900/30 px-2 py-0.5 rounded border border-slate-850 w-fit">
+            <i class="fa-solid fa-code text-indigo-400 mr-1"></i> This is made by Pradeep Kumar
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="exportData()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+            <i class="fa-solid fa-file-export mr-1"></i> Export Backup
+          </button>
+          
+          <label class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer transition">
+            <i class="fa-solid fa-file-import mr-1"></i> Restore JSON
+            <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+          </label>
+          
+          <button onclick="exportCSV()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+            <i class="fa-solid fa-file-csv mr-1"></i> Export CSV Study logs
+          </button>
+          
+          <button onclick="printPDFReport()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+            <i class="fa-solid fa-file-pdf mr-1"></i> Print Weekly PDF
+          </button>
+        </div>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <!-- Keyboard Shortcuts Help Modal Overlay -->
+  <div id="help-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden" onclick="if (event.target === this) this.classList.add('hidden')">
+    <div class="glass-panel max-w-md w-full p-6 space-y-4 border border-indigo-500/20" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+        <h3 class="text-sm font-bold text-indigo-400 uppercase tracking-widest"><i class="fa-solid fa-keyboard"></i> Quick Shortcuts & Help</h3>
+        <button onclick="document.getElementById('help-modal').classList.add('hidden')" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-slate-300 font-medium">Create New Daily Task</span>
+          <span class="kbd">Ctrl + N</span>
+        </div>
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-slate-300 font-medium">Toggle Focus Mode</span>
+          <span class="kbd">Ctrl + F</span>
+        </div>
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-slate-300 font-medium">Toggle Shortcuts Sheet</span>
+          <span class="kbd">Ctrl + /</span>
+        </div>
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-slate-300 font-medium">Cancel / Close Modals</span>
+          <span class="kbd">Esc</span>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-800 text-[10px] text-slate-500 leading-normal">
+        <strong class="text-slate-400">Pro Tip:</strong> Add subject tags by typing <code class="text-indigo-400">#Math</code>, <code class="text-indigo-400">#English</code>, <code class="text-indigo-400">#Reasoning</code>, or <code class="text-indigo-400">#GA</code> in the task text box to automatically categorize and color code tasks!
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart.js CDN dependency -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Confetti CDN dependency -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Main application script -->
+  <script src="app.js"></script>
+</body>
+</html>
